@@ -35,3 +35,25 @@ function updateHeader() {
 
 window.addEventListener("scroll", updateHeader, { passive: true });
 updateHeader();
+
+// Sections situées sous l'écran au chargement : révélées quand elles y entrent
+const pendingSections = [...document.querySelectorAll("main > .section")].filter(
+  (section) => section.getBoundingClientRect().top > window.innerHeight
+);
+
+if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.remove("is-pending");
+        revealObserver.unobserve(entry.target);
+      }
+    },
+    { rootMargin: "0px 0px -10% 0px" }
+  );
+  for (const section of pendingSections) {
+    section.classList.add("is-pending");
+    revealObserver.observe(section);
+  }
+}
