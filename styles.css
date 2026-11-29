@@ -382,15 +382,12 @@ main > .section:nth-of-type(even) .section-title {
 
 .hero-photo img {
   width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  object-position: 86% 50%;
 }
 
 .hero-names {
   position: relative;
   width: min(100% - 2 * var(--gutter), 320px);
-  margin-top: -64px;
+  margin-top: -28px;
   padding: 14px 16px;
   box-shadow: 0 12px 32px rgb(49 91 76 / 0.16);
   font-size: var(--fs-md);
@@ -487,8 +484,40 @@ main > .section:nth-of-type(even) .section-title {
 }
 
 .reason {
+  position: relative;
   padding: 20px 0 16px;
-  border-top: 1px solid var(--rule);
+}
+
+/* Filet du motif : tracé de gauche à droite à l'apparition */
+.reason::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--rule);
+  transform-origin: left;
+}
+
+.reason-icon * {
+  stroke-dasharray: 1;
+}
+
+/* Polaroïds des tarifs posés légèrement de travers, redressés au survol */
+.polaroids--prices .polaroid {
+  rotate: -1.5deg;
+  transition: rotate 0.4s ease, translate 0.4s ease, box-shadow 0.4s ease;
+}
+
+.polaroids--prices li:nth-child(even) .polaroid {
+  rotate: 1.2deg;
+}
+
+.polaroids--prices .polaroid:hover {
+  rotate: 0deg;
+  translate: 0 -6px;
+  box-shadow: 0 0 0 1px rgb(49 91 76 / 0.12), 0 14px 28px rgb(49 91 76 / 0.2);
 }
 
 .reason-icon {
@@ -585,14 +614,36 @@ main > .section:nth-of-type(even) .section-title {
 }
 
 .sector-map {
+  order: 1;
   width: min(100%, 470px);
   margin-top: 28px;
 }
 
-.sector-map img {
+.map-frame {
+  position: relative;
+}
+
+.map-base {
   width: 100%;
   border: 4px solid #fff;
   border-radius: var(--radius);
+}
+
+/* Zones de la carte : se déploient depuis Condéon quand on choisit une distance */
+.map-zone {
+  position: absolute;
+  inset: 4px;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  border-radius: calc(var(--radius) - 4px);
+  opacity: 0;
+  clip-path: circle(0% at 45.8% 46.1%);
+  pointer-events: none;
+}
+
+.map-zone.is-visible {
+  opacity: 1;
+  clip-path: circle(75% at 45.8% 46.1%);
 }
 
 .sector-map figcaption {
@@ -613,23 +664,49 @@ main > .section:nth-of-type(even) .section-title {
   text-align: center;
 }
 
-.fees {
-  display: grid;
-  gap: 12px;
-  margin-top: 18px;
+.fees-hint {
+  margin-top: 8px;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  text-align: center;
 }
 
-.fees li {
+.fees {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.fee {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
+  width: 100%;
+  padding: 6px 20px 6px 8px;
+  background: transparent;
+  color: var(--black);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font: inherit;
   font-size: var(--fs-sm);
   letter-spacing: 0.08em;
   text-align: center;
   text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
-.fees span {
+.fee:hover {
+  background: var(--band);
+}
+
+.fee[aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--green);
+  box-shadow: 0 6px 16px rgb(49 91 76 / 0.12);
+}
+
+.fee span {
   min-width: 11em;
 }
 
@@ -883,12 +960,6 @@ body {
     padding-bottom: 80px;
   }
 
-  .hero-photo img {
-    aspect-ratio: 1080 / 474;
-    max-height: min(56vh, 500px);
-    object-position: 60% 78%;
-  }
-
   .hero-names {
     width: min(100% - 2 * var(--gutter), 680px);
     margin-top: -96px;
@@ -1049,8 +1120,9 @@ body {
     grid-template-areas:
       "title area ."
       "lead  map  ."
+      "hint  map  ."
       "fees  map  .";
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
     column-gap: 40px;
     align-items: start;
   }
@@ -1080,7 +1152,8 @@ body {
     margin: 28px 0 0;
   }
 
-  .sector-map img {
+  .map-frame {
+    flex: none;
     width: 470px;
   }
 
@@ -1101,10 +1174,13 @@ body {
     font-size: var(--fs-lg);
   }
 
+  .fees-hint {
+    grid-area: hint;
+  }
+
   .fees {
     grid-area: fees;
     justify-self: center;
-    gap: 14px;
   }
 
   /* Contact */
@@ -1239,21 +1315,47 @@ body {
   line-height: 1.75;
 }
 
-.species-cta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 24px;
-  margin-top: 24px;
+/* Tarif mis en avant sur les pages par espèce */
+.price-card {
+  display: grid;
+  gap: 6px;
+  max-width: 440px;
+  margin-top: 28px;
+  padding: 24px 28px 28px;
+  box-shadow: 0 12px 32px rgb(49 91 76 / 0.12);
 }
 
-.species-cta .button {
-  margin-inline: 0;
-}
-
-.species-price {
+.price-label {
   color: var(--ink);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-sm);
+}
+
+.price-amount {
+  color: var(--green);
+  font-family: var(--font);
+  font-size: var(--fs-2xl);
+  line-height: 1.1;
+}
+
+.price-note {
+  margin-top: 10px;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+}
+
+.price-fees li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+  border-top: 1px solid var(--rule);
+  color: var(--black);
+  font-size: var(--fs-sm);
+}
+
+.price-card .button {
+  justify-self: start;
+  margin: 16px 0 0;
 }
 
 .species-photo {
@@ -1496,5 +1598,74 @@ body {
   main > .section.is-pending > * {
     opacity: 0;
     transform: translateY(20px);
+  }
+
+  /* Listes animées élément par élément : le conteneur reste en place */
+  main > .section.is-pending > .reasons,
+  main > .section.is-pending > .polaroids--prices {
+    opacity: 1;
+    transform: none;
+  }
+
+  .reason,
+  .polaroids--prices li {
+    transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+  }
+
+  .reason::before {
+    transition: transform 1s var(--ease-out);
+  }
+
+  .reason-icon * {
+    transition: stroke-dashoffset 1.4s var(--ease-out);
+  }
+
+  .reason:nth-child(2),
+  .polaroids--prices li:nth-child(2) {
+    --stagger: 0.14s;
+  }
+
+  .reason:nth-child(3),
+  .polaroids--prices li:nth-child(3) {
+    --stagger: 0.28s;
+  }
+
+  .reason:nth-child(4),
+  .polaroids--prices li:nth-child(4) {
+    --stagger: 0.42s;
+  }
+
+  .reason:nth-child(5),
+  .polaroids--prices li:nth-child(5) {
+    --stagger: 0.56s;
+  }
+
+  .reason,
+  .reason::before,
+  .reason-icon *,
+  .polaroids--prices li {
+    transition-delay: var(--stagger, 0s);
+  }
+
+  .is-pending .reason {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  .is-pending .reason::before {
+    transform: scaleX(0);
+  }
+
+  .is-pending .reason-icon * {
+    stroke-dashoffset: 1;
+  }
+
+  .is-pending .polaroids--prices li {
+    opacity: 0;
+    transform: translateY(-28px) rotate(5deg);
+  }
+
+  .map-zone {
+    transition: clip-path 1.2s var(--ease-out), opacity 0.4s ease;
   }
 }

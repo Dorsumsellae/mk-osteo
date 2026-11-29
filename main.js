@@ -57,3 +57,26 @@ if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-mot
     revealObserver.observe(section);
   }
 }
+
+// Carte du secteur : chaque palier de frais déploie sa zone depuis Condéon
+const feeButtons = document.querySelectorAll(".fee[data-zone]");
+const mapStatus = document.getElementById("map-status");
+
+for (const button of feeButtons) {
+  button.addEventListener("click", () => {
+    const wasPressed = button.getAttribute("aria-pressed") === "true";
+    for (const other of feeButtons) other.setAttribute("aria-pressed", "false");
+    for (const zone of document.querySelectorAll(".map-zone")) zone.classList.remove("is-visible");
+    if (wasPressed) {
+      mapStatus.textContent = "";
+      return;
+    }
+    button.setAttribute("aria-pressed", "true");
+    document.querySelector(`.map-zone[data-zone="${button.dataset.zone}"]`).classList.add("is-visible");
+    const label = [...button.querySelector("span").childNodes]
+      .filter((node) => node.nodeType === Node.TEXT_NODE)
+      .map((node) => node.textContent.trim())
+      .join(" : ");
+    mapStatus.textContent = `Zone affichée sur la carte : ${label}`;
+  });
+}
