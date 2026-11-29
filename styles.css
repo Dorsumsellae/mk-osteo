@@ -4,11 +4,13 @@
   /* Le vert de la charte n'atteint que 2,8:1 sur le sauge : variantes assombries pour ce qui est posé directement dessus */
   --green-on-sage: #2b5244; /* grands textes et icônes, 3,2:1 */
   --ink: #1c3a30; /* petits textes, 4,6:1 */
-  /* Crème sur sauge (2,4:1) gardé pour le menu et l'accroche, à la demande du client */
   --cream: #f4f0e6;
   --paper: #f2f1eb;
   --black: #000;
   --font: "Gilda Display", "Times New Roman", serif;
+  --font-text: "DM Sans", "Segoe UI", system-ui, sans-serif; /* textes longs */
+  --radius: 12px;
+  --rule: rgb(28 58 48 / 0.3);
   --gutter: 16px;
   --header-compact: 60px; /* hauteur de l'en-tête réduit, pour les ancres */
 }
@@ -111,7 +113,7 @@ a {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--sage);
+  background: var(--cream);
 }
 
 .header-inner {
@@ -161,7 +163,7 @@ a {
   gap: 4px;
   min-width: 0;
   margin-right: auto;
-  color: var(--green-on-sage);
+  color: var(--green);
   text-decoration: none;
 }
 
@@ -186,6 +188,8 @@ a {
 
 .nav-inline a,
 .menu-panel a {
+  font-family: var(--font-text);
+  font-weight: 500;
   text-decoration: none;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -199,7 +203,7 @@ a {
   border: 0;
   border-radius: 50%;
   background: none;
-  color: var(--green-on-sage);
+  color: var(--green);
   cursor: pointer;
 }
 
@@ -209,8 +213,8 @@ a {
 }
 
 .menu-toggle[aria-expanded="true"] {
-  background: var(--cream);
-  color: var(--green);
+  background: var(--green);
+  color: var(--cream);
 }
 
 .menu-panel {
@@ -220,6 +224,7 @@ a {
   left: var(--gutter);
   padding: 8px 0;
   background: var(--cream);
+  border-radius: 0 0 var(--radius) var(--radius);
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.2);
 }
 
@@ -259,6 +264,7 @@ a {
 .box {
   background: var(--cream);
   color: var(--green);
+  border-radius: var(--radius);
 }
 
 .section-title {
@@ -268,6 +274,7 @@ a {
   padding: 0.35em 1.3em;
   background: var(--cream);
   color: var(--green);
+  border-radius: var(--radius);
   font-size: 26px;
   font-weight: 400;
   line-height: 1.25;
@@ -282,11 +289,15 @@ a {
   display: block;
   width: fit-content;
   margin-inline: auto;
-  padding: 14px 32px;
+  padding: 14px 34px;
   background: var(--green);
   color: var(--cream);
-  font-size: 19px;
+  border-radius: 999px;
+  font-family: var(--font-text);
+  font-size: 17px;
+  font-weight: 500;
   text-decoration: none;
+  transition: background-color 0.2s ease;
 }
 
 .button:hover {
@@ -341,6 +352,7 @@ a {
   margin-top: -84px;
   padding: 10px 12px;
   background: var(--paper);
+  border-radius: var(--radius);
   font-size: 15px;
   letter-spacing: 0.14em;
   line-height: 1.55;
@@ -359,6 +371,7 @@ a {
   order: 2;
   width: calc(100% + 2 * var(--gutter));
   padding: 16px var(--gutter);
+  border-radius: 0;
   font-size: 14px;
   text-align: center;
   text-transform: uppercase;
@@ -370,7 +383,7 @@ a {
 
 .hero-tagline {
   order: 3;
-  color: var(--cream);
+  color: var(--ink);
   font-size: 16px;
   letter-spacing: 0.1em;
   text-align: center;
@@ -391,6 +404,8 @@ a {
 
 .photo-card {
   width: min(70%, 266px);
+  overflow: hidden;
+  border-radius: var(--radius);
 }
 
 .photo-card img {
@@ -409,50 +424,56 @@ a {
 
 .order-logo {
   width: min(70%, 220px);
+  border-radius: var(--radius);
 }
 
 .osteopathy-text {
   display: grid;
   gap: 1.2em;
-  font-size: 17px;
-  line-height: 1.6;
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.75;
 }
 
 /* Quand consulter */
 
 .reasons {
   display: grid;
-  gap: 28px;
-  max-width: 420px;
+  gap: 8px 40px;
+  max-width: 1100px;
   margin-inline: auto;
 }
 
 .reason {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+  padding: 20px 0 16px;
+  border-top: 1px solid var(--rule);
 }
 
 .reason-icon {
-  flex: none;
-  width: 56px;
-  height: 56px;
-  color: var(--green-on-sage);
-}
-
-.reason div {
-  flex: 1;
-  text-align: center;
-  text-transform: uppercase;
-  font-size: 13px;
-  letter-spacing: 0.12em;
-  line-height: 1.45;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 14px;
+  color: var(--ink);
 }
 
 .reason h3 {
-  margin-bottom: 0.9em;
-  font-size: inherit;
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 22px;
   font-weight: 400;
+  line-height: 1.25;
+}
+
+.reason p {
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+@media (min-width: 600px) {
+  .reasons {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 /* Polaroïds en quinconce (mobile : 3 colonnes, 3 rangées) */
@@ -482,11 +503,11 @@ a {
 }
 
 .member-text {
-  font-variant: small-caps;
-  font-size: 15px;
-  letter-spacing: 0.06em;
-  line-height: 1.45;
-  text-align: center;
+  display: grid;
+  gap: 0.9em;
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.75;
 }
 
 .member + .member {
@@ -497,6 +518,7 @@ a {
   width: 62%;
   max-width: 300px;
   margin-bottom: 18px;
+  border-radius: var(--radius);
 }
 
 .member--kevin .member-photo {
@@ -530,6 +552,7 @@ a {
 .sector-map img {
   width: 100%;
   border: 4px solid #fff;
+  border-radius: var(--radius);
 }
 
 .sector-map figcaption {
@@ -560,7 +583,8 @@ a {
   display: flex;
   align-items: center;
   gap: 24px;
-  font-size: 15px;
+  font-family: var(--font-text);
+  font-size: 14px;
   letter-spacing: 0.12em;
   text-align: center;
   text-transform: uppercase;
@@ -683,8 +707,8 @@ body {
   left: 0;
   z-index: 5;
   padding: 6px var(--gutter) calc(6px + env(safe-area-inset-bottom));
-  background: var(--sage);
-  border-top: 1px solid rgb(49 91 76 / 0.35);
+  background: var(--cream);
+  border-top: 3px solid var(--green);
 }
 
 .footer-icons {
@@ -696,7 +720,7 @@ body {
 .footer-icons a {
   display: block;
   padding: 6px;
-  color: var(--green-on-sage);
+  color: var(--green);
 }
 
 .footer-icons svg {
@@ -828,7 +852,9 @@ body {
     align-self: start;
     width: 100%;
     margin-top: 0;
+    overflow: hidden;
     border: 4px solid var(--black);
+    border-radius: var(--radius);
   }
 
   .hero-photo img {
@@ -852,6 +878,7 @@ body {
     width: auto;
     margin: 46px 0 0;
     padding: 6px 14px;
+    border-radius: var(--radius);
     font-size: 28px;
     line-height: 1.3;
   }
@@ -897,39 +924,15 @@ body {
   }
 
   .osteopathy-text {
-    max-width: 760px;
-    gap: 1.6em;
-    font-size: 20px;
-    line-height: 1.65;
-    text-align: center;
+    max-width: 68ch;
+    gap: 1.4em;
+    font-size: 18px;
   }
 
   /* Quand consulter */
   .reasons {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(6, auto);
-    gap: 0 80px;
-    max-width: 930px;
-  }
-
-  .reason {
-    gap: 24px;
-    margin-block: 18px;
-  }
-
-  .reason div {
-    max-width: 260px;
-  }
-
-  .reason--checkup { grid-area: 1 / 1 / span 2; }
-  .reason--joints { grid-area: 3 / 1 / span 2; }
-  .reason--rehab { grid-area: 5 / 1 / span 2; }
-  .reason--sport { grid-area: 2 / 2 / span 2; }
-  .reason--functional { grid-area: 4 / 2 / span 2; }
-
-  .reason-icon {
-    width: 64px;
-    height: 64px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px 48px;
   }
 
   /* Polaroïds sur une rangée de cinq */
@@ -1015,7 +1018,7 @@ body {
   }
 
   .member-text {
-    font-size: 17px;
+    max-width: 62ch;
   }
 
 
@@ -1165,8 +1168,8 @@ body {
   }
 
   .nav-inline a {
-    color: var(--cream);
-    font-size: 15px;
+    color: var(--green);
+    font-size: 13px;
   }
 
   .nav-inline a:hover {
